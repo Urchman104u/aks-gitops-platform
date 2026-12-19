@@ -105,6 +105,10 @@ resource "azurerm_container_registry" "this" {
 # Key Vault: operators reach it through the firewall allow-list, pods through
 # the private endpoint (the private DNS zone is linked to the cluster VNet).
 # -----------------------------------------------------------------------------
+# Deliberately no lifecycle.prevent_destroy: this is a disposable lab that is
+# torn down with `terraform destroy` after each session. Purge protection still
+# guards the vault's contents against accidental deletion.
+# tflint-ignore: azurerm_resources_missing_prevent_destroy
 resource "azurerm_key_vault" "this" {
   name                          = "kv-${local.name_prefix}-${local.suffix}"
   location                      = azurerm_resource_group.this.location
@@ -130,13 +134,14 @@ resource "azurerm_private_dns_zone" "key_vault" {
   tags                = local.tags
 }
 
+# AzureRM 5.x keys the link on the zone ID (resource_group_name and
+# private_dns_zone_name were removed).
 resource "azurerm_private_dns_zone_virtual_network_link" "key_vault" {
-  name                  = "link-${local.name_prefix}"
-  resource_group_name   = azurerm_resource_group.this.name
-  private_dns_zone_name = azurerm_private_dns_zone.key_vault.name
-  virtual_network_id    = module.network.vnet_id
-  registration_enabled  = false
-  tags                  = local.tags
+  name                 = "link-${local.name_prefix}"
+  private_dns_zone_id  = azurerm_private_dns_zone.key_vault.id
+  virtual_network_id   = module.network.vnet_id
+  registration_enabled = false
+  tags                 = local.tags
 }
 
 resource "azurerm_private_endpoint" "key_vault" {
