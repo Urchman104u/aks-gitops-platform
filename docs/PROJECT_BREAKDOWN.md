@@ -100,6 +100,19 @@ Ordering (CRDs before the resources that use them, cert-manager needing Gateway 
 environment-specific IDs out of Git while keeping the manifests declarative. Also AzureRM 5.0 breaking changes: for
 example, `node_provisioning_profile` is now required on the cluster and Key Vault needs `rbac_authorization_enabled`.
 
+**Why bring your own kubelet identity instead of letting AKS create one?**
+The AKS-created kubelet identity only exists after the cluster is built, so anything that depends on it (AcrPull,
+Key Vault access) has to wait, and a cluster rebuild gives you a new identity and orphaned role assignments. A
+pre-created user-assigned identity has a stable principal ID. The trade-off is one extra role: the control-plane
+identity needs Managed Identity Operator on the kubelet identity so AKS can attach it to the node scale sets. It also
+made the mocked `terraform test` work, because the output no longer indexes into a computed block that's empty at
+plan time. That came from a real CI failure, and it's a good story to tell.
+
+**Why no `prevent_destroy` on Key Vault when TFLint asks for it?**
+It's a disposable lab that has to be destroyed after each session; `prevent_destroy` would block that. The waiver is
+an inline `tflint-ignore` with the reason written next to it, and purge protection still protects the vault's
+contents. In a long-lived environment I'd turn it on.
+
 ## Demo script (5 minutes)
 
 1. Show `kubectl -n argocd get applications` and the Argo CD tree for `root`.

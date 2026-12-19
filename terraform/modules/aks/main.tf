@@ -8,6 +8,9 @@
 #   - OIDC issuer + Workload Identity for pod-to-Azure auth (no secrets).
 #   - User-assigned control plane identity, so its VNet permission exists
 #     before the cluster is created (no race on first load balancer).
+#   - Bring-your-own kubelet identity: its principal ID is known before the
+#     cluster exists, so AcrPull can be granted up front and the identity
+#     survives a cluster rebuild (no role re-assignment churn).
 #   - Auto-upgrade on the patch channel and NodeImage OS updates, both inside
 #     a fixed maintenance window.
 # -----------------------------------------------------------------------------
@@ -26,6 +29,22 @@ resource "azurerm_user_assigned_identity" "control_plane" {
 resource "azurerm_role_assignment" "control_plane_network" {
   scope                = var.vnet_id
   role_definition_name = "Network Contributor"
+  principal_id         = azurerm_user_assigned_identity.control_plane.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_user_assigned_identity" "kubelet" {
+  name                = "id-${var.cluster_name}-kubelet"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  tags                = var.tags
+}
+
+# AKS requires the control plane identity to be able to assign the kubelet
+# identity to the node VMSS when a custom kubelet identity is used.
+resource "azurerm_role_assignment" "control_plane_kubelet_operator" {
+  scope                = azurerm_user_assigned_identity.kubelet.id
+  role_definition_name = "Managed Identity Operator"
   principal_id         = azurerm_user_assigned_identity.control_plane.principal_id
   principal_type       = "ServicePrincipal"
 }
@@ -80,6 +99,12 @@ resource "azurerm_kubernetes_cluster" "this" {
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.control_plane.id]
+  }
+
+  kubelet_identity {
+    client_id                 = azurerm_user_assigned_identity.kubelet.client_id
+    object_id                 = azurerm_user_assigned_identity.kubelet.principal_id
+    user_assigned_identity_id = azurerm_user_assigned_identity.kubelet.id
   }
 
   azure_active_directory_role_based_access_control {
@@ -137,7 +162,10 @@ resource "azurerm_kubernetes_cluster" "this" {
     ignore_changes = [default_node_pool[0].node_count]
   }
 
-  depends_on = [azurerm_role_assignment.control_plane_network]
+  depends_on = [
+    azurerm_role_assignment.control_plane_network,
+    azurerm_role_assignment.control_plane_kubelet_operator,
+  ]
 }
 
 resource "azurerm_kubernetes_cluster_node_pool" "user" {
