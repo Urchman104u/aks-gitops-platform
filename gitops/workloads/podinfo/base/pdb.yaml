@@ -1,0 +1,10 @@
+# Keeps one replica serving while nodes are drained (upgrades, autoscaler).
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: podinfo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: podinfo

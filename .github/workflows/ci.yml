@@ -1,0 +1,122 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KUBECONFORM_VERSION: v0.7.0
+
+jobs:
+  terraform:
+    name: Terraform fmt, validate & test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform/environments/dev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.13"
+      - name: Format check (all modules)
+        run: terraform fmt -check -recursive -diff ../..
+      - name: Init (no backend)
+        run: terraform init -backend=false -input=false
+      # Validates the environment and, through it, every child module.
+      - name: Validate
+        run: terraform validate
+      - name: Unit tests (mocked providers, no Azure needed)
+        run: terraform test
+
+  tflint:
+    name: TFLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: terraform-linters/setup-tflint@v6
+      - name: Init plugins
+        run: tflint --init --config="$GITHUB_WORKSPACE/.tflint.hcl"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Lint
+        run: tflint --recursive --config="$GITHUB_WORKSPACE/.tflint.hcl" --format=compact
+
+  checkov:
+    name: Checkov security scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: terraform
+          config_file: .checkov.yaml
+          output_format: cli,sarif
+          output_file_path: console,results.sarif
+          soft_fail: true
+      - name: Upload results to GitHub Security tab
+        if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: results.sarif
+
+  manifests:
+    name: Manifests (yamllint, kustomize, kubeconform, cross-checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Python tooling
+        run: pip install yamllint pyyaml
+      - name: yamllint
+        run: yamllint --format github .
+      - name: GitOps cross-checks
+        run: python tests/validate_repo.py
+      - name: Unit tests for the cross-checks
+        run: python -m unittest discover -s tests -v
+      - name: Build every kustomization
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          while IFS= read -r kustomization; do
+            dir="$(dirname "$kustomization")"
+            out="build/$(echo "$dir" | tr '/' '_').yaml"
+            echo "::group::kubectl kustomize $dir"
+            kubectl kustomize "$dir" | tee "$out"
+            echo "::endgroup::"
+          done < <(find gitops -name kustomization.yaml -not -path '*/base/*' | sort)
+      - name: Install kubeconform
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C /usr/local/bin kubeconform
+      - name: Validate manifests against Kubernetes and CRD schemas
+        run: |
+          kubeconform -strict -summary -output text \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            -ignore-missing-schemas \
+            build gitops/root gitops/bootstrap/root-app.yaml
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: ShellCheck scripts
+        run: shellcheck -x scripts/*.sh

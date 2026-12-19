@@ -1,0 +1,41 @@
+# Helm values for kyverno/kyverno (Kyverno 1.20, CEL policy types).
+config:
+  # AKS Admissions Enforcer rewrites third-party webhooks unless they opt out,
+  # which can make Kyverno's webhooks flap. See the chart's AKS notes.
+  webhookAnnotations:
+    admissions.enforcer/disabled: "true"
+
+admissionController:
+  # Use 3 in production; 1 keeps the lab inside a small node pool.
+  replicas: 1
+  container:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 384Mi
+
+backgroundController:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+cleanupController:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
+
+reportsController:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi

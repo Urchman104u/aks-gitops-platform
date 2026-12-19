@@ -1,0 +1,29 @@
+# Checkov configuration. Every skip is a deliberate, documented trade-off for a
+# cost-conscious lab; docs/adr explains each one and what production would do.
+framework:
+  - terraform
+skip-check:
+  # Private cluster: lab uses a public API endpoint locked to authorized IPs
+  # plus Entra-only auth (ADR 0005). Production: private_cluster_enabled.
+  - CKV_AZURE_115
+  # Paid SLA tier: Free tier for the lab; sku_tier = "Standard" in production.
+  - CKV_AZURE_170
+  # Customer-managed disk encryption set: platform-managed keys are on by default.
+  - CKV_AZURE_117
+  # Encryption at host needs a per-subscription feature registration.
+  - CKV_AZURE_227
+  # Ephemeral OS disks need VM sizes with enough cache; D2s_v5 has none.
+  - CKV_AZURE_226
+  # ACR Premium-only features (geo-replication, private endpoint, retention,
+  # quarantine, zone redundancy, dedicated data endpoints). Lab uses Basic.
+  - CKV_AZURE_139
+  - CKV_AZURE_165
+  - CKV_AZURE_166
+  - CKV_AZURE_167
+  - CKV_AZURE_233
+  - CKV_AZURE_237
+  # Image vulnerability scanning is done in CI by Trivy (pipeline templates repo).
+  - CKV_AZURE_163
+  # Key Vault public endpoint stays on, but firewalled to operator IPs
+  # (default_action = Deny); pods use the private endpoint.
+  - CKV_AZURE_189

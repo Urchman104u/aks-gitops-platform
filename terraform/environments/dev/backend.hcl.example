@@ -1,0 +1,8 @@
+# Remote state in an Azure Storage account (create it once, outside this stack).
+# Usage: uncomment `backend "azurerm" {}` in versions.tf, then
+#        terraform init -backend-config=backend.hcl
+resource_group_name  = "rg-tfstate"
+storage_account_name = "sttfstate<unique>"
+container_name       = "tfstate"
+key                  = "aks-gitops-platform/dev.tfstate"
+use_azuread_auth     = true

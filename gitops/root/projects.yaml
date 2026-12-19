@@ -1,0 +1,81 @@
+# AppProjects are the RBAC boundary inside Argo CD.
+#   bootstrap: the app-of-apps. May only create Argo CD objects in argocd.
+#   platform:  cluster add-ons owned by the platform team (cluster-scoped OK).
+#   workloads: application teams. Namespaced objects in their own namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: bootstrap
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: App-of-apps. Creates Argo CD Applications, ApplicationSets and AppProjects only.
+  sourceRepos:
+    - https://github.com/Urchman104u/aks-gitops-platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application
+    - group: argoproj.io
+      kind: ApplicationSet
+    - group: argoproj.io
+      kind: AppProject
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: Cluster add-ons owned by the platform team.
+  sourceRepos:
+    - https://github.com/Urchman104u/aks-gitops-platform.git
+    - https://argoproj.github.io/argo-helm
+    - registry-1.docker.io/envoyproxy
+    - https://charts.jetstack.io
+    - https://kyverno.github.io/kyverno/
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+    - server: https://kubernetes.default.svc
+      namespace: envoy-gateway-system
+    - server: https://kubernetes.default.svc
+      namespace: gateway-system
+    - server: https://kubernetes.default.svc
+      namespace: cert-manager
+    - server: https://kubernetes.default.svc
+      namespace: kyverno
+  # Add-ons ship CRDs, webhooks and ClusterRoles.
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: workloads
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: Application teams. Namespaced resources in their own namespaces only.
+  sourceRepos:
+    - https://github.com/Urchman104u/aks-gitops-platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: podinfo
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  # Quotas, limits and cross-namespace policy belong to the platform team.
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange

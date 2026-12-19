@@ -1,0 +1,26 @@
+# Cluster-wide configuration that needs the add-on CRDs: GatewayClass,
+# Gateway, cert-manager issuers and the gateway certificate.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/Urchman104u/aks-gitops-platform.git
+    targetRevision: main
+    path: gitops/platform/config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gateway-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - SkipDryRunOnMissingResource=true

@@ -1,0 +1,43 @@
+# One Application per folder gitops/workloads/<app>/overlays/dev.
+# Adding an app = adding a folder; no Argo CD change needed.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: workloads
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - git:
+        repoURL: https://github.com/Urchman104u/aks-gitops-platform.git
+        revision: main
+        directories:
+          - path: gitops/workloads/*/overlays/dev
+  template:
+    metadata:
+      name: "{{ index .path.segments 2 }}-dev"
+      labels:
+        platform.io/tier: workload
+    spec:
+      project: workloads
+      source:
+        repoURL: https://github.com/Urchman104u/aks-gitops-platform.git
+        targetRevision: main
+        path: "{{ .path.path }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ index .path.segments 2 }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

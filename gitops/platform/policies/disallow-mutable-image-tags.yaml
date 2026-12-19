@@ -1,0 +1,43 @@
+# Kyverno 1.20 CEL policy (policies.kyverno.io/v1). Platform namespaces are
+# excluded; every application namespace is enforced.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: disallow-mutable-image-tags
+  annotations:
+    policies.kyverno.io/title: Disallow mutable image tags
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Every container image must carry an explicit tag other than latest, or
+      a digest. Untagged and latest images make rollbacks and audits guesswork.
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "statefulsets", "daemonsets"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+            - argocd
+            - cert-manager
+            - envoy-gateway-system
+            - gateway-system
+            - kyverno
+  validations:
+    - expression: >-
+        object.spec.template.spec.containers.all(c,
+          c.image.contains('@sha256:') ||
+          (c.image.substring(c.image.lastIndexOf('/') + 1).contains(':') &&
+           !c.image.endsWith(':latest')))
+      message: >-
+        Use an explicit image tag (not :latest) or a digest, for example
+        myregistry.azurecr.io/orders-api:1.4.2 or ...@sha256:<digest>.

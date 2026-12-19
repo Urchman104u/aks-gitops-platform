@@ -1,0 +1,58 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+
+# Pin the image here so promotion between environments is a one-line change.
+images:
+  - name: ghcr.io/stefanprodan/podinfo
+    newTag: 6.7.1
+
+# Environment values written by scripts/render-workload-env.sh from Terraform
+# outputs. local-config: kustomize reads it for the replacements below but does
+# not emit it as a ConfigMap.
+configMapGenerator:
+  - name: azure-env
+    envs:
+      - azure.env
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        config.kubernetes.io/local-config: "true"
+
+replacements:
+  - source:
+      kind: ConfigMap
+      name: azure-env
+      fieldPath: data.WORKLOAD_CLIENT_ID
+    targets:
+      - select:
+          kind: ServiceAccount
+          name: podinfo
+        fieldPaths:
+          - metadata.annotations.[azure.workload.identity/client-id]
+      - select:
+          kind: SecretProviderClass
+          name: podinfo-kv
+        fieldPaths:
+          - spec.parameters.clientID
+  - source:
+      kind: ConfigMap
+      name: azure-env
+      fieldPath: data.KEY_VAULT_NAME
+    targets:
+      - select:
+          kind: SecretProviderClass
+          name: podinfo-kv
+        fieldPaths:
+          - spec.parameters.keyvaultName
+  - source:
+      kind: ConfigMap
+      name: azure-env
+      fieldPath: data.TENANT_ID
+    targets:
+      - select:
+          kind: SecretProviderClass
+          name: podinfo-kv
+        fieldPaths:
+          - spec.parameters.tenantId

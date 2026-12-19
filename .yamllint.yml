@@ -1,0 +1,13 @@
+extends: relaxed
+
+ignore: |
+  build/
+  .terraform/
+
+rules:
+  line-length:
+    max: 200
+    level: warning
+  truthy: disable
+  document-start: disable
+  key-duplicates: enable

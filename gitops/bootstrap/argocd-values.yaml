@@ -1,0 +1,92 @@
+# Helm values for the argo/argo-cd chart.
+#
+# Used twice, so there is one source of truth:
+#   1. scripts/bootstrap-argocd.sh installs Argo CD with this file (day 0).
+#   2. gitops/root/argocd.yaml lets Argo CD manage its own upgrades with it.
+#
+# Argo CD is not exposed outside the cluster. Reach the UI with:
+#   kubectl -n argocd port-forward svc/argocd-server 8080:443
+
+global:
+  domain: argocd.lab.internal
+
+configs:
+  params:
+    # TLS stays on the server; port-forward talks HTTPS to it.
+    server.insecure: false
+
+  cm:
+    exec.enabled: "false"
+    timeout.reconciliation: 180s
+
+    # App-of-apps: make a parent wait for child Applications to be Healthy,
+    # so sync waves between Applications are honoured.
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil and obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+      return hs
+
+  rbac:
+    # Anyone who can log in can look; changes go through Git.
+    policy.default: role:readonly
+
+  # Envoy Gateway publishes its Helm chart as an OCI artifact on Docker Hub.
+  repositories:
+    envoy-gateway:
+      name: envoy-gateway
+      type: helm
+      url: registry-1.docker.io/envoyproxy
+      enableOCI: "true"
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+controller:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+repoServer:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+server:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+applicationSet:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+redis:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 256Mi

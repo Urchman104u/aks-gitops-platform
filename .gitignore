@@ -1,0 +1,27 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+terraform.tfvars
+backend.hcl
+.terraform.tfstate.lock.info
+
+# Build output from CI-style checks
+build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local secrets and editor noise
+*.pem
+*.key
+lab-ca.crt
+kubeconfig*
+.vscode/
+.idea/
+.DS_Store

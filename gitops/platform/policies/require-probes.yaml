@@ -1,0 +1,37 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-probes
+  annotations:
+    policies.kyverno.io/title: Require readiness and liveness probes
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Without a readiness probe a rolling update sends traffic to pods that
+      are not ready; without a liveness probe a hung process is never restarted.
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "statefulsets"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+            - argocd
+            - cert-manager
+            - envoy-gateway-system
+            - gateway-system
+            - kyverno
+  validations:
+    - expression: >-
+        object.spec.template.spec.containers.all(c,
+          has(c.readinessProbe) && has(c.livenessProbe))
+      message: Every container needs a readinessProbe and a livenessProbe.

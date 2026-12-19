@@ -1,0 +1,56 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-hardened-security-context
+  annotations:
+    policies.kyverno.io/title: Require a hardened container security context
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Containers must run as non-root, with a read-only root filesystem, no
+      privilege escalation and all Linux capabilities dropped. Complements
+      Pod Security Admission (restricted) with a clear, early error message.
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "statefulsets", "daemonsets"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+            - argocd
+            - cert-manager
+            - envoy-gateway-system
+            - gateway-system
+            - kyverno
+  validations:
+    - expression: >-
+        (has(object.spec.template.spec.securityContext) &&
+         has(object.spec.template.spec.securityContext.runAsNonRoot) &&
+         object.spec.template.spec.securityContext.runAsNonRoot == true) ||
+        object.spec.template.spec.containers.all(c,
+          has(c.securityContext) &&
+          has(c.securityContext.runAsNonRoot) &&
+          c.securityContext.runAsNonRoot == true)
+      message: Set runAsNonRoot to true at pod or container level.
+    - expression: >-
+        object.spec.template.spec.containers.all(c,
+          has(c.securityContext) &&
+          has(c.securityContext.readOnlyRootFilesystem) &&
+          c.securityContext.readOnlyRootFilesystem == true &&
+          has(c.securityContext.allowPrivilegeEscalation) &&
+          c.securityContext.allowPrivilegeEscalation == false &&
+          has(c.securityContext.capabilities) &&
+          has(c.securityContext.capabilities.drop) &&
+          c.securityContext.capabilities.drop.exists(cap, cap == 'ALL'))
+      message: >-
+        Every container needs readOnlyRootFilesystem true,
+        allowPrivilegeEscalation false and capabilities.drop [ALL].

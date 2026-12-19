@@ -1,0 +1,48 @@
+# Not part of the default build. Enable once images are signed by the CI
+# pipeline (see the azure-pipelines-templates repo, image-sign step).
+#
+# 1. Export the public half of the Key Vault signing key:
+#      cosign public-key --key azurekms://<vault>.vault.azure.net/<key>
+# 2. Paste it below and add this file to ../kustomization.yaml.
+# 3. Give Kyverno's admission controller AcrPull (workload identity) so it can
+#    read signatures from the registry.
+# 4. Run in Audit, check the policy reports, then switch to Deny.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-acr-image-signatures
+spec:
+  validationActions:
+    - Audit
+  webhookConfiguration:
+    timeoutSeconds: 15
+  evaluation:
+    background:
+      enabled: false
+  credentials:
+    providers:
+      - azure
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    - glob: "*.azurecr.io/*"
+  attestors:
+    - name: cosign
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            REPLACE-WITH-YOUR-COSIGN-PUBLIC-KEY
+            -----END PUBLIC KEY-----
+        ctlog:
+          # The pipeline signs with --tlog-upload=false (private registry).
+          insecureIgnoreTlog: true
+  validations:
+    - expression: >-
+        images.containers.map(image,
+          verifyImageSignatures(image, [attestors.cosign])).all(e, e > 0)
+      message: Images from the platform registry must be signed by the CI pipeline key.

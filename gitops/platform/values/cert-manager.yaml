@@ -1,0 +1,35 @@
+# Helm values for jetstack/cert-manager.
+crds:
+  enabled: true
+  # Keep CRDs (and therefore every Certificate) if the app is ever removed.
+  keep: true
+
+config:
+  apiVersion: controller.config.cert-manager.io/v1alpha1
+  kind: ControllerConfiguration
+  # Lets cert-manager solve ACME HTTP-01 through an HTTPRoute and read
+  # Gateway listeners. Needs the Gateway API CRDs installed first (wave 0).
+  enableGatewayAPI: true
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+cainjector:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 256Mi

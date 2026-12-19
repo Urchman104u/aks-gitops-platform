@@ -1,0 +1,46 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-resources
+  annotations:
+    policies.kyverno.io/title: Require CPU/memory requests and a memory limit
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Requests let the scheduler and the cluster autoscaler do their job; a
+      memory limit stops one pod from starving a node. CPU limits are
+      deliberately not required (they cause throttling without protecting
+      neighbours, because CPU is compressible).
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "statefulsets", "daemonsets"]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+            - argocd
+            - cert-manager
+            - envoy-gateway-system
+            - gateway-system
+            - kyverno
+  validations:
+    - expression: >-
+        object.spec.template.spec.containers.all(c,
+          has(c.resources) &&
+          has(c.resources.requests) &&
+          'cpu' in c.resources.requests &&
+          'memory' in c.resources.requests &&
+          has(c.resources.limits) &&
+          'memory' in c.resources.limits)
+      message: >-
+        Every container needs resources.requests.cpu, resources.requests.memory
+        and resources.limits.memory.

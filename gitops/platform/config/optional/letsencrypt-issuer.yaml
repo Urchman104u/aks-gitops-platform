@@ -1,0 +1,25 @@
+# Not part of the default build (not listed in kustomization.yaml).
+# To use a real domain:
+#   1. Point *.apps.<your-domain> (A record) at the Gateway IP.
+#   2. Set your e-mail below and add this file to kustomization.yaml.
+#   3. Change the https listener hostname and certificateRefs in gateway.yaml,
+#      and add the annotation cert-manager.io/cluster-issuer: letsencrypt-staging
+#      to the Gateway so cert-manager's gateway-shim requests the certificate.
+#   4. Switch to the production ACME server once staging works.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    email: you@your-domain.example
+    privateKeySecretRef:
+      name: letsencrypt-staging-account
+    solvers:
+      - http01:
+          gatewayHTTPRoute:
+            parentRefs:
+              - name: public
+                namespace: gateway-system
+                kind: Gateway

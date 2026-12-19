@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directories:
+      - /terraform/environments/dev
+      - /terraform/modules/network
+      - /terraform/modules/aks
+      - /terraform/modules/workload-identity
+    schedule:
+      interval: weekly

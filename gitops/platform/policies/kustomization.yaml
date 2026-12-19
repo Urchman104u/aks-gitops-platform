@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - disallow-mutable-image-tags.yaml
+  - require-resources.yaml
+  - require-probes.yaml
+  - require-hardened-security-context.yaml

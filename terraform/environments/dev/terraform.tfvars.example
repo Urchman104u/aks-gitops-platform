@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars (git-ignored) and adjust.
+# Find your public IP with: curl -s https://api.ipify.org
+
+api_server_authorized_ip_ranges = ["203.0.113.10/32"]
+
+# Cheapest layout: one node pool, fits a 4 vCPU regional quota.
+# dedicated_system_pool = false
+
+# location = "westeurope"
+# zones    = ["1", "2", "3"]
+# sku_tier = "Standard"
+
+tags = {
+  Owner = "your-name"
+}

@@ -1,0 +1,56 @@
+name: terraform-plan
+
+# Real `terraform plan` against Azure using GitHub OIDC (no stored client secret).
+# Skips cleanly until the repository variable AZURE_OIDC_ENABLED is "true".
+# Setup: docs/RUNBOOK.md#optional-plan-from-github-actions-oidc
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "terraform/**"
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: terraform-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Plan (dev)
+    if: vars.AZURE_OIDC_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: "true"
+      OPERATOR_CIDR: ${{ vars.OPERATOR_CIDR }}
+    defaults:
+      run:
+        working-directory: terraform/environments/dev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.13"
+          terraform_wrapper: false
+      - name: Init
+        run: terraform init -input=false
+      - name: Plan
+        run: |
+          terraform plan -input=false -no-color -lock=false \
+            -var "api_server_authorized_ip_ranges=[\"${OPERATOR_CIDR}\"]" \
+            -out=tfplan
+      - name: Publish plan to job summary
+        run: |
+          {
+            echo "## Terraform plan (dev)"
+            echo '```'
+            terraform show -no-color tfplan | tail -n 200
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

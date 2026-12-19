@@ -1,0 +1,652 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="907.2pt" height="546.624pt" viewBox="0 0 907.2 546.624" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-18T23:42:18.209718</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 546.624
+L 907.2 546.624
+L 907.2 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 16.965 197.6364
+L 175.995 197.6364
+Q 182.133 197.6364 182.133 191.538
+L 182.133 50.166
+Q 182.133 44.0676 175.995 44.0676
+L 16.965 44.0676
+Q 10.827 44.0676 10.827 50.166
+L 10.827 191.538
+Q 10.827 197.6364 16.965 197.6364
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #24292f; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 16.965 347.3244
+L 175.995 347.3244
+Q 182.133 347.3244 182.133 341.226
+L 182.133 227.574
+Q 182.133 221.4756 175.995 221.4756
+L 16.965 221.4756
+Q 10.827 221.4756 10.827 227.574
+L 10.827 341.226
+Q 10.827 347.3244 16.965 347.3244
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #7b42bc; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 16.965 519.1884
+L 175.995 519.1884
+Q 182.133 519.1884 182.133 513.09
+L 182.133 371.718
+Q 182.133 365.6196 175.995 365.6196
+L 16.965 365.6196
+Q 10.827 365.6196 10.827 371.718
+L 10.827 513.09
+Q 10.827 519.1884 16.965 519.1884
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #107c10; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 206.685 519.1884
+L 890.235 519.1884
+Q 896.373 519.1884 896.373 513.09
+L 896.373 44.622
+Q 896.373 38.5236 890.235 38.5236
+L 206.685 38.5236
+Q 200.547 38.5236 200.547 44.622
+L 200.547 513.09
+Q 200.547 519.1884 206.685 519.1884
+z
+" clip-path="url(#p3560674c38)" style="fill: #f3f9fe; stroke-dasharray: 5.92,2.56; stroke-dashoffset: 0; stroke: #0078d4; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 223.425 502.5564
+L 694.935 502.5564
+Q 701.073 502.5564 701.073 496.458
+L 701.073 72.342
+Q 701.073 66.2436 694.935 66.2436
+L 223.425 66.2436
+Q 217.287 66.2436 217.287 72.342
+L 217.287 496.458
+Q 217.287 502.5564 223.425 502.5564
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #326ce5; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 240.165 219.8124
+L 449.415 219.8124
+Q 455.553 219.8124 455.553 213.714
+L 455.553 100.062
+Q 455.553 93.9636 449.415 93.9636
+L 240.165 93.9636
+Q 234.027 93.9636 234.027 100.062
+L 234.027 213.714
+Q 234.027 219.8124 240.165 219.8124
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #ef7b4d; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 474.525 219.8124
+L 678.195 219.8124
+Q 684.333 219.8124 684.333 213.714
+L 684.333 100.062
+Q 684.333 93.9636 678.195 93.9636
+L 474.525 93.9636
+Q 468.387 93.9636 468.387 100.062
+L 468.387 213.714
+Q 468.387 219.8124 474.525 219.8124
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #326ce5; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 240.165 375.0444
+L 678.195 375.0444
+Q 684.333 375.0444 684.333 368.946
+L 684.333 244.206
+Q 684.333 238.1076 678.195 238.1076
+L 240.165 238.1076
+Q 234.027 238.1076 234.027 244.206
+L 234.027 368.946
+Q 234.027 375.0444 240.165 375.0444
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #107c10; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 240.165 485.9244
+L 443.835 485.9244
+Q 449.973 485.9244 449.973 479.826
+L 449.973 399.438
+Q 449.973 393.3396 443.835 393.3396
+L 240.165 393.3396
+Q 234.027 393.3396 234.027 399.438
+L 234.027 479.826
+Q 234.027 485.9244 240.165 485.9244
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #326ce5; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 474.525 485.9244
+L 678.195 485.9244
+Q 684.333 485.9244 684.333 479.826
+L 684.333 399.438
+Q 684.333 393.3396 678.195 393.3396
+L 474.525 393.3396
+Q 468.387 393.3396 468.387 399.438
+L 468.387 479.826
+Q 468.387 485.9244 474.525 485.9244
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #0078d4; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 725.625 175.4604
+L 879.075 175.4604
+Q 885.213 175.4604 885.213 169.362
+L 885.213 77.886
+Q 885.213 71.7876 879.075 71.7876
+L 725.625 71.7876
+Q 719.487 71.7876 719.487 77.886
+L 719.487 169.362
+Q 719.487 175.4604 725.625 175.4604
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #7b42bc; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 725.625 297.4284
+L 879.075 297.4284
+Q 885.213 297.4284 885.213 291.33
+L 885.213 199.854
+Q 885.213 193.7556 879.075 193.7556
+L 725.625 193.7556
+Q 719.487 193.7556 719.487 199.854
+L 719.487 291.33
+Q 719.487 297.4284 725.625 297.4284
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #d13438; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 725.625 408.3084
+L 879.075 408.3084
+Q 885.213 408.3084 885.213 402.21
+L 885.213 321.822
+Q 885.213 315.7236 879.075 315.7236
+L 725.625 315.7236
+Q 719.487 315.7236 719.487 321.822
+L 719.487 402.21
+Q 719.487 408.3084 725.625 408.3084
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #0078d4; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 725.625 502.5564
+L 879.075 502.5564
+Q 885.213 502.5564 885.213 496.458
+L 885.213 432.702
+Q 885.213 426.6036 879.075 426.6036
+L 725.625 426.6036
+Q 719.487 426.6036 719.487 432.702
+L 719.487 496.458
+Q 719.487 502.5564 725.625 502.5564
+z
+" clip-path="url(#p3560674c38)" style="fill: #ffffff; stroke: #0078d4; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 182.138313 129.557136
+Q 208.078215 134.711645 232.373227 139.539299
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #ef7b4d; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 227.779683 135.975683
+L 232.373227 139.539299
+L 226.766208 141.075965
+z
+" clip-path="url(#p3560674c38)" style="fill: #ef7b4d; stroke: #ef7b4d; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 181.346473 282.777473
+Q 208.078854 245.593594 233.832291 209.771394
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #7b42bc; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 228.685834 212.47583
+L 233.832291 209.771394
+L 232.907965 215.511221
+z
+" clip-path="url(#p3560674c38)" style="fill: #7b42bc; stroke: #7b42bc; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 181.155751 437.88698
+Q 208.080166 389.735704 234.186101 343.048186
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #107c10; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 229.378931 346.317913
+L 234.186101 343.048186
+L 233.91758 348.855759
+z
+" clip-path="url(#p3560674c38)" style="fill: #107c10; stroke: #107c10; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 455.598501 156.888
+Q 461.970528 156.888 466.665505 156.888
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #ef7b4d; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 461.465505 154.288
+L 466.665505 156.888
+L 461.465505 159.488
+z
+" clip-path="url(#p3560674c38)" style="fill: #ef7b4d; stroke: #ef7b4d; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 576.36 219.872496
+Q 576.36 228.957876 576.36 236.366205
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #326ce5; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 578.96 231.166205
+L 576.36 236.366205
+L 573.76 231.166205
+z
+" clip-path="url(#p3560674c38)" style="fill: #326ce5; stroke: #326ce5; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 683.903397 294.190655
+Q 701.909924 278.856065 718.639656 264.608809
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #d13438; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 712.994985 266.000821
+L 718.639656 264.608809
+L 716.366463 269.959752
+z
+" clip-path="url(#p3560674c38)" style="fill: #d13438; stroke: #d13438; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 682.42522 260.223462
+Q 684.154831 195.555017 719.376099 143.30302
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #7b42bc; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 714.313668 146.161656
+L 719.376099 143.30302
+L 718.625549 149.068146
+z
+" clip-path="url(#p3560674c38)" style="fill: #7b42bc; stroke: #7b42bc; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 699.867905 426.6863
+Q 710.280681 400.822309 720.067133 376.514025
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #0078d4; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 715.713232 380.366757
+L 720.067133 376.514025
+L 720.536978 382.308785
+z
+" clip-path="url(#p3560674c38)" style="fill: #0078d4; stroke: #0078d4; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 701.122588 467.352
+Q 710.281792 467.352 717.763946 467.352
+" clip-path="url(#p3560674c38)" style="fill: none; stroke: #0078d4; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 712.563946 464.752
+L 717.763946 467.352
+L 712.563946 469.952
+z
+" clip-path="url(#p3560674c38)" style="fill: #0078d4; stroke: #0078d4; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #1f2328" x="453.6" y="24.141656" transform="rotate(-0 453.6 24.141656)">AKS GitOps Platform  —  Terraform builds Azure, Argo CD builds everything inside the cluster</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #24292f" x="18.36" y="61.193559" transform="rotate(-0 18.36 61.193559)">GitHub repository</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="75.273056" transform="rotate(-0 18.36 75.273056)">terraform/   Azure infrastructure</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="87.747056" transform="rotate(-0 18.36 87.747056)">gitops/root/   app-of-apps</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="100.221056" transform="rotate(-0 18.36 100.221056)">gitops/platform/   add-ons, policies</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="112.695056" transform="rotate(-0 18.36 112.695056)">gitops/workloads/   apps (Kustomize)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="137.642384" transform="rotate(-0 18.36 137.642384)">CI on every PR:</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="150.117056" transform="rotate(-0 18.36 150.117056)">fmt · validate · terraform test</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="162.591056" transform="rotate(-0 18.36 162.591056)">tflint · checkov · kubeconform</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="175.065056" transform="rotate(-0 18.36 175.065056)">+ GitOps cross-checks</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7b42bc" x="18.36" y="238.600739" transform="rotate(-0 18.36 238.600739)">Operator</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="252.681056" transform="rotate(-0 18.36 252.681056)">terraform apply  (infra only)</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="265.155056" transform="rotate(-0 18.36 265.155056)">bootstrap-argocd.sh  (once)</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="277.629056" transform="rotate(-0 18.36 277.629056)">kubectl via Entra ID + kubelogin</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="290.103056" transform="rotate(-0 18.36 290.103056)">IP allow-listed API server</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="315.051056" transform="rotate(-0 18.36 315.051056)">then: git commit / git push</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #107c10" x="18.36" y="382.744739" transform="rotate(-0 18.36 382.744739)">Internet user</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="396.825056" transform="rotate(-0 18.36 396.825056)">https://podinfo.lab.internal</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="421.773056" transform="rotate(-0 18.36 421.773056)">Azure Load Balancer (public IP)</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="434.246384" transform="rotate(-0 18.36 434.246384)">  ↓</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="446.721056" transform="rotate(-0 18.36 446.721056)">Envoy proxy  (Gateway 'public')</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="459.195056" transform="rotate(-0 18.36 459.195056)">  TLS: cert-manager wildcard cert</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="471.668384" transform="rotate(-0 18.36 471.668384)">  HTTP :80 → 301 → HTTPS</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="484.142384" transform="rotate(-0 18.36 484.142384)">  ↓  HTTPRoute (app namespace)</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="18.36" y="496.617056" transform="rotate(-0 18.36 496.617056)">podinfo Service</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0078d4" x="208.08" y="56.409403" transform="rotate(-0 208.08 56.409403)">Azure subscription  ›  rg-aksplat-dev</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 9.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #326ce5" x="224.82" y="82.837669" transform="rotate(-0 224.82 82.837669)">AKS cluster  ·  VNet 10.40.0.0/16  ·  Entra auth · Azure RBAC · CNI Overlay + Cilium</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ef7b4d" x="241.56" y="111.089559" transform="rotate(-0 241.56 111.089559)">Argo CD  (namespace argocd)</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="124.865119" transform="rotate(-0 241.56 124.865119)">root app-of-apps → Applications by sync wave:</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="137.339119" transform="rotate(-0 241.56 137.339119)"> -5  argocd (manages itself)</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="149.812478" transform="rotate(-0 241.56 149.812478)">  0  envoy-gateway (+ Gateway API CRDs)</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="162.287119" transform="rotate(-0 241.56 162.287119)">  1  cert-manager · kyverno</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="174.761119" transform="rotate(-0 241.56 174.761119)"> 10  platform-config · kyverno-policies</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="187.235119" transform="rotate(-0 241.56 187.235119)"> 20  ApplicationSet → one app per workload</text>
+   </g>
+   <g id="text_35">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #326ce5" x="475.92" y="111.089559" transform="rotate(-0 475.92 111.089559)">Platform add-ons</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="124.864478" transform="rotate(-0 475.92 124.864478)">envoy-gateway-system: Envoy Gateway</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="137.339119" transform="rotate(-0 475.92 137.339119)">gateway-system: Gateway 'public' :80/:443</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="149.813119" transform="rotate(-0 475.92 149.813119)">cert-manager: lab CA → *.lab.internal</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="162.287119" transform="rotate(-0 475.92 162.287119)">kyverno: CEL ValidatingPolicies (Deny)</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="174.761119" transform="rotate(-0 475.92 174.761119)">  pinned image · requests/limits</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="187.235119" transform="rotate(-0 475.92 187.235119)">  probes · hardened securityContext</text>
+   </g>
+   <g id="text_42">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #107c10" x="241.56" y="255.233559" transform="rotate(-0 241.56 255.233559)">podinfo namespace  ·  PSA restricted · default-deny</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="269.161087" transform="rotate(-0 241.56 269.161087)">Deployment (2-4 replicas via HPA, PDB, zone/host spread, read-only root FS, non-root)</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="281.635087" transform="rotate(-0 241.56 281.635087)">ServiceAccount podinfo  →  annotation azure.workload.identity/client-id</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="294.109087" transform="rotate(-0 241.56 294.109087)">SecretProviderClass  →  CSI driver mounts Key Vault secret, mirrors to Secret podinfo-kv</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="306.583087" transform="rotate(-0 241.56 306.583087)">HTTPRoute podinfo.lab.internal  →  Gateway public / listener https</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="319.057087" transform="rotate(-0 241.56 319.057087)">Ingress allowed only from envoy-gateway-system · egress only to DNS</text>
+   </g>
+   <g id="text_48">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #326ce5" x="241.56" y="410.465559" transform="rotate(-0 241.56 410.465559)">Node pools (VMSS, autoscaler)</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="424.393087" transform="rotate(-0 241.56 424.393087)">system: CriticalAddonsOnly taint</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="436.867087" transform="rotate(-0 241.56 436.867087)">user: workloads</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="449.341087" transform="rotate(-0 241.56 449.341087)">AzureLinux · patch auto-upgrade</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="241.56" y="461.815087" transform="rotate(-0 241.56 461.815087)">NodeImage OS updates, Sun 02:00</text>
+   </g>
+   <g id="text_53">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0078d4" x="475.92" y="410.465559" transform="rotate(-0 475.92 410.465559)">Subnets</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="424.393087" transform="rotate(-0 475.92 424.393087)">snet-aks-system   10.40.0.0/24</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="436.867087" transform="rotate(-0 475.92 436.867087)">snet-aks-user       10.40.1.0/24</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="449.341087" transform="rotate(-0 475.92 449.341087)">snet-private-endpoints  10.40.2.0/27</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 8.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="475.92" y="461.815087" transform="rotate(-0 475.92 461.815087)">NSG per subnet; 80/443 only on nodes</text>
+   </g>
+   <g id="text_58">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7b42bc" x="727.02" y="88.913559" transform="rotate(-0 727.02 88.913559)">Microsoft Entra ID</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="102.765103" transform="rotate(-0 727.02 102.765103)">Workload identity federation</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="115.239103" transform="rotate(-0 727.02 115.239103)">issuer = cluster OIDC URL</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="127.713103" transform="rotate(-0 727.02 127.713103)">subject = sa podinfo/podinfo</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="140.187103" transform="rotate(-0 727.02 140.187103)">no client secrets anywhere</text>
+   </g>
+   <g id="text_63">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #d13438" x="727.02" y="210.881559" transform="rotate(-0 727.02 210.881559)">Key Vault</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="224.733103" transform="rotate(-0 727.02 224.733103)">RBAC mode · purge protection</text>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="237.207103" transform="rotate(-0 727.02 237.207103)">firewall: operator IPs only</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="249.681103" transform="rotate(-0 727.02 249.681103)">private endpoint for pods</text>
+   </g>
+   <g id="text_67">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="262.155103" transform="rotate(-0 727.02 262.155103)">privatelink.vaultcore DNS</text>
+   </g>
+   <g id="text_68">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0078d4" x="727.02" y="332.849559" transform="rotate(-0 727.02 332.849559)">Container Registry</text>
+   </g>
+   <g id="text_69">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="346.701103" transform="rotate(-0 727.02 346.701103)">admin user disabled</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="359.175103" transform="rotate(-0 727.02 359.175103)">kubelet identity: AcrPull</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="371.649103" transform="rotate(-0 727.02 371.649103)">images signed in CI (cosign)</text>
+   </g>
+   <g id="text_72">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0078d4" x="727.02" y="443.729559" transform="rotate(-0 727.02 443.729559)">Log Analytics</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="457.581103" transform="rotate(-0 727.02 457.581103)">Container Insights</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="470.055103" transform="rotate(-0 727.02 470.055103)">kube-audit-admin · guard</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1f2328" x="727.02" y="482.529103" transform="rotate(-0 727.02 482.529103)">1 GB/day cap (lab)</text>
+   </g>
+   <g id="text_76">
+    <g id="patch_25">
+     <path d="M 180.98625 118.829875
+L 235.17375 118.829875
+Q 236.77375 118.829875 236.77375 117.229875
+L 236.77375 109.22925
+Q 236.77375 107.62925 235.17375 107.62925
+L 180.98625 107.62925
+Q 179.38625 107.62925 179.38625 109.22925
+L 179.38625 117.229875
+Q 179.38625 118.829875 180.98625 118.829875
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ef7b4d" x="208.08" y="115.308" transform="rotate(-0 208.08 115.308)">Argo CD pulls</text>
+   </g>
+   <g id="text_77">
+    <g id="patch_26">
+     <path d="M 190.6825 251.192312
+L 219.8975 251.192312
+Q 221.4975 251.192312 221.4975 249.592312
+L 221.4975 241.591687
+Q 221.4975 239.991687 219.8975 239.991687
+L 190.6825 239.991687
+Q 189.0825 239.991687 189.0825 241.591687
+L 189.0825 249.592312
+Q 189.0825 251.192312 190.6825 251.192312
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #7b42bc" x="205.29" y="247.670437" transform="rotate(-0 205.29 247.670437)">kubectl</text>
+   </g>
+   <g id="text_78">
+    <g id="patch_27">
+     <path d="M 189.724375 395.336
+L 215.275625 395.336
+Q 216.875625 395.336 216.875625 393.736
+L 216.875625 385.736
+Q 216.875625 384.136 215.275625 384.136
+L 189.724375 384.136
+Q 188.124375 384.136 188.124375 385.736
+L 188.124375 393.736
+Q 188.124375 395.336 189.724375 395.336
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #107c10" x="202.5" y="391.814125" transform="rotate(-0 202.5 391.814125)">HTTPS</text>
+   </g>
+   <g id="text_79">
+    <g id="patch_28">
+     <path d="M 683.978156 308.432981
+L 719.841844 308.432981
+Q 720.981844 308.432981 720.981844 307.292981
+L 720.981844 299.692387
+Q 720.981844 298.552387 719.841844 298.552387
+L 683.978156 298.552387
+Q 682.838156 298.552387 682.838156 299.692387
+L 682.838156 307.292981
+Q 682.838156 308.432981 683.978156 308.432981
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #d13438" x="701.91" y="305.4672" transform="rotate(-0 701.91 305.4672)">CSI reads</text>
+   </g>
+   <g id="text_80">
+    <g id="patch_29">
+     <path d="M 687.3765 191.106523
+L 724.2555 191.106523
+Q 725.3955 191.106523 725.3955 189.966523
+L 725.3955 171.722367
+Q 725.3955 170.582367 724.2555 170.582367
+L 687.3765 170.582367
+Q 686.2365 170.582367 686.2365 171.722367
+L 686.2365 189.966523
+Q 686.2365 191.106523 687.3765 191.106523
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #7b42bc" transform="translate(695.189656 178.257922)">token</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; fill: #7b42bc" transform="translate(687.3765 187.38)">exchange</text>
+   </g>
+   <g id="text_81">
+    <g id="patch_30">
+     <path d="M 694.613125 406.424312
+L 709.206875 406.424312
+Q 710.806875 406.424312 710.806875 404.824312
+L 710.806875 396.823687
+Q 710.806875 395.223687 709.206875 395.223687
+L 694.613125 395.223687
+Q 693.013125 395.223687 693.013125 396.823687
+L 693.013125 404.824312
+Q 693.013125 406.424312 694.613125 406.424312
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0078d4" x="701.91" y="402.902437" transform="rotate(-0 701.91 402.902437)">pull</text>
+   </g>
+   <g id="text_82">
+    <g id="patch_31">
+     <path d="M 702.098125 465.745112
+L 718.461875 465.745112
+Q 720.061875 465.745112 720.061875 464.145112
+L 720.061875 456.144487
+Q 720.061875 454.544487 718.461875 454.544487
+L 702.098125 454.544487
+Q 700.498125 454.544487 700.498125 456.144487
+L 700.498125 464.145112
+Q 700.498125 465.745112 702.098125 465.745112
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0078d4" x="710.28" y="462.223237" transform="rotate(-0 710.28 462.223237)">logs</text>
+   </g>
+   <g id="text_83">
+    <text style="font-style: italic; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #5f6b7a" x="453.6" y="535.092337" transform="rotate(-0 453.6 535.092337)">Terraform owns everything outside the cluster; Git (via Argo CD) owns everything inside it. Nothing is applied to the cluster by hand after bootstrap.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p3560674c38">
+   <rect x="7.2" y="7.2" width="892.8" height="532.224"/>
+  </clipPath>
+ </defs>
+</svg>
