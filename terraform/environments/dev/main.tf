@@ -216,6 +216,55 @@ resource "azurerm_role_assignment" "deployer_key_vault_secrets" {
 }
 
 # -----------------------------------------------------------------------------
+# Delivery pipelines: least privilege for CI/CD identities
+#   - AcrPush on the registry (push the image, read its digest)
+#   - Cluster User: download a kubeconfig; it grants no Kubernetes rights
+#   - AKS RBAC Writer scoped to the app's own namespaces, so a pipeline can
+#     write its ConfigMap and watch its rollout, and nothing else
+# Deployments themselves are applied by Argo CD, not by the pipeline.
+# -----------------------------------------------------------------------------
+locals {
+  delivery_namespace_grants = {
+    for grant in flatten([
+      for app, pipeline in var.delivery_pipelines : [
+        for namespace in pipeline.namespaces : {
+          key          = "${app}/${namespace}"
+          principal_id = pipeline.principal_id
+          namespace    = namespace
+        }
+      ]
+    ]) : grant.key => grant
+  }
+}
+
+resource "azurerm_role_assignment" "delivery_acr_push" {
+  for_each = var.delivery_pipelines
+
+  scope                = azurerm_container_registry.this.id
+  role_definition_name = "AcrPush"
+  principal_id         = each.value.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "delivery_cluster_user" {
+  for_each = var.delivery_pipelines
+
+  scope                = module.aks.cluster_id
+  role_definition_name = "Azure Kubernetes Service Cluster User Role"
+  principal_id         = each.value.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "delivery_namespace_writer" {
+  for_each = local.delivery_namespace_grants
+
+  scope                = "${module.aks.cluster_id}/namespaces/${each.value.namespace}"
+  role_definition_name = "Azure Kubernetes Service RBAC Writer"
+  principal_id         = each.value.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+# -----------------------------------------------------------------------------
 # Workload identities (one per app that needs Azure access)
 # -----------------------------------------------------------------------------
 module "workload_identity" {

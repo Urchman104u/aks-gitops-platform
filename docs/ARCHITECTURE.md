@@ -9,7 +9,10 @@
 | Azure resources (network, AKS, identities, Key Vault, ACR, Log Analytics) | Terraform | `terraform/` | PR, then `terraform plan` / `apply` (plan can run in GitHub Actions with OIDC) |
 | Argo CD itself | Argo CD | `gitops/root/argocd.yaml` + `gitops/bootstrap/argocd-values.yaml` | PR, then auto-sync |
 | Cluster add-ons and policies | Argo CD (`platform` project) | `gitops/root/*.yaml`, `gitops/platform/` | PR, then auto-sync |
-| Applications | Argo CD (`workloads` project, via ApplicationSet) | `gitops/workloads/<app>/` | PR, then auto-sync |
+| Sample workloads | Argo CD (`workloads` project, via ApplicationSet) | `gitops/workloads/<app>/` | PR, then auto-sync |
+| CI-delivered apps: shape | App team | App repo `deploy/base`, pulled at a release tag | Release the app repo, then bump `?ref=` here in a PR |
+| CI-delivered apps: image | Delivery pipeline (`apps` project, two ApplicationSets) | `gitops/apps/<app>/<env>/deployment.yaml` | Pipeline commits the digest, then auto-sync |
+| CI-delivered apps: runtime config | Delivery pipeline | ConfigMap `<app>-config`, written before each rollout | Pipeline parameter `appConfig` |
 
 ## Azure resources (dev)
 
@@ -24,6 +27,7 @@
 | Private DNS | `privatelink.vaultcore.azure.net` | Linked to the VNet so pods resolve the vault to its private IP |
 | Log Analytics | `log-aksplat-dev-<suffix>` | Container Insights and `kube-audit-admin` / `guard` logs (resource-specific tables) |
 | Workload identity | `id-aksplat-dev-podinfo` | Federated to `system:serviceaccount:podinfo:podinfo`; Key Vault Secrets User |
+| Delivery pipeline grants | per entry in `delivery_pipelines` | AcrPush on the registry, Cluster User on AKS, **AKS RBAC Writer on the app's namespaces only** |
 
 ## Request path
 
@@ -63,6 +67,25 @@ Plain HTTP on port 80 is answered by the `http-to-https` HTTPRoute with a 301.
 
 Inside `platform-config`, waves order the PKI chain: self-signed issuer, then the root CA certificate, then the CA
 issuer, then the wildcard certificate and the Gateway, then the redirect route.
+
+## Delivery path (CI-promoted apps)
+
+```text
+Azure Pipelines (self-hosted agent, inside the API allow-list)
+  Build ─► az acr login (AcrPush) ─► docker build (tests inside) ─► Trivy ─► push ─► digest
+  PrepareCluster ─► kubectl auth can-i (RBAC Writer, own namespace) ─► apply ConfigMap <app>-config
+  Promote ─► git commit "image: <acr>/<app>@sha256:..." to gitops/apps/<app>/<env>/deployment.yaml
+  VerifyRollout ─► wait until the Deployment shows that digest ─► kubectl rollout status
+Argo CD
+  apps-sandbox / apps-prod ApplicationSets ─► Application <app>-<env> (project "apps")
+  kustomize: namespace.yaml + <app repo>//deploy/base?ref=vX.Y.Z + deployment.yaml (digest)
+Kubernetes
+  Kyverno admission (pinned image, probes, limits, hardened context) ─► rolling update (maxUnavailable 0)
+  Pods pull from ACR with the kubelet identity (AcrPull)
+```
+
+Prod differs only in its trigger (main), the approval on the `orders-api-prod` Azure DevOps environment, and
+`prune: false` on its ApplicationSet.
 
 ## Security controls at a glance
 

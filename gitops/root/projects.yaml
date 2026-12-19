@@ -1,7 +1,9 @@
 # AppProjects are the RBAC boundary inside Argo CD.
 #   bootstrap: the app-of-apps. May only create Argo CD objects in argocd.
 #   platform:  cluster add-ons owned by the platform team (cluster-scoped OK).
-#   workloads: application teams. Namespaced objects in their own namespaces.
+#   workloads: platform-owned sample apps, edited by hand (gitops/workloads).
+#   apps:      services promoted by CI pipelines (gitops/apps). Each new
+#              namespace is added here explicitly: that is the onboarding gate.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
@@ -64,7 +66,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "-10"
 spec:
-  description: Application teams. Namespaced resources in their own namespaces only.
+  description: Platform-owned sample workloads. Namespaced resources in their own namespaces only.
   sourceRepos:
     - https://github.com/Urchman104u/aks-gitops-platform.git
   destinations:
@@ -79,3 +81,34 @@ spec:
       kind: ResourceQuota
     - group: ""
       kind: LimitRange
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: Services delivered by CI pipelines. Namespaced resources in their own namespaces only.
+  # Application sources come from this repo. Each environment's kustomization
+  # pulls the app's base from its own repo at a pinned tag.
+  sourceRepos:
+    - https://github.com/Urchman104u/aks-gitops-platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: orders-api-dev
+    - server: https://kubernetes.default.svc
+      namespace: orders-api-prod
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+    - group: rbac.authorization.k8s.io
+      kind: Role
+    - group: rbac.authorization.k8s.io
+      kind: RoleBinding

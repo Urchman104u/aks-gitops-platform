@@ -29,7 +29,7 @@ interviews: the pitch, the walkthrough, the likely questions and honest answers.
 7. **Policy.** Kyverno 1.20 CEL policies deny unpinned images, missing probes and limits, and weak security contexts.
    The same rules run in CI, so failures show up in the PR.
 8. **Quality.** Ten mocked `terraform test` runs, TFLint, Checkov, kubeconform against CRD schemas, and a Python
-   cross-layer validator with 30 unit tests.
+   cross-layer validator with 38 unit tests.
 
 ## Likely questions and answers
 
@@ -112,6 +112,23 @@ plan time. That came from a real CI failure, and it's a good story to tell.
 It's a disposable lab that has to be destroyed after each session; `prevent_destroy` would block that. The waiver is
 an inline `tflint-ignore` with the reason written next to it, and purge protection still protects the vault's
 contents. In a long-lived environment I'd turn it on.
+
+**v1.1.0: how does an app team ship onto the platform?**
+Through the pipeline templates. The pipeline builds and scans the image, pushes it, then commits only the image
+digest into `gitops/apps/<app>/<env>/deployment.yaml`; Argo CD deploys it. The app team owns the manifests' shape
+in its own repo (pulled here at a release tag), the platform owns the namespace, hostname and policy. Rollback is a
+`git revert`.
+
+**What can the pipeline's identity do in the cluster?**
+Very little, on purpose: AcrPush on the registry, Cluster User (fetch a kubeconfig, no rights by itself) and
+AKS RBAC Writer scoped to `/namespaces/orders-api-dev` and `/namespaces/orders-api-prod`. It writes one ConfigMap
+and watches its rollout. It cannot touch another team's namespace or anything cluster-wide, and it never applies
+Deployments. That's Terraform (`delivery_pipelines`), tested with mocked providers.
+
+**Why keep app environments in the platform repo rather than a separate GitOps repo?**
+Fewer moving parts for one team, and a single review point for new namespaces (the `apps` AppProject). The
+trade-off is that the pipeline's Git token can write to the whole repo; with more teams I'd move `gitops/apps` to
+its own repo, or protect everything else with CODEOWNERS and branch rules. ADR 0008 has the reasoning.
 
 ## Demo script (5 minutes)
 

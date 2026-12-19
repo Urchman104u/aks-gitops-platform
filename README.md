@@ -26,8 +26,9 @@ policy and applications. After a one-time bootstrap, nothing is ever applied to 
 | **Secrets** | **Workload Identity** federation + Secrets Store CSI driver: the app reads Key Vault with **no client secret anywhere** |
 | **Policy as code** | Kyverno 1.20 **CEL ValidatingPolicies** in Deny mode (pinned images, requests/limits, probes, hardened security context), cosign signature policy ready |
 | **Workload hardening** | Pod Security `restricted`, default-deny NetworkPolicies, read-only root FS, non-root, HPA + PDB + topology spread |
+| **App delivery (v1.1.0)** | CI-promoted services in `gitops/apps`: the [pipeline templates](https://github.com/Urchman104u/azure-pipelines-templates) commit an image **digest**, Argo CD deploys it; each pipeline identity gets **AcrPush + AKS RBAC Writer on its own namespaces only** |
 | **Day-2 operations** | Patch-channel auto-upgrade and NodeImage OS updates in a maintenance window, Container Insights, control plane audit logs, smoke tests, runbook |
-| **CI** | Terraform fmt/validate/test, TFLint, Checkov (SARIF), yamllint, `kustomize build`, kubeconform against CRD schemas, ShellCheck, and a custom **cross-layer validator** with 30 unit tests |
+| **CI** | Terraform fmt/validate/test, TFLint, Checkov (SARIF), yamllint, `kustomize build`, kubeconform against CRD schemas, ShellCheck, and a custom **cross-layer validator** with 38 unit tests |
 
 ## Repository layout
 
@@ -48,7 +49,10 @@ gitops/
   workloads/
     podinfo/base          Deployment, Service, HPA, PDB, NetworkPolicies, HTTPRoute, SecretProviderClass
     podinfo/overlays/dev  image pin + environment values injected from Terraform outputs
-scripts/                  bootstrap-argocd.sh, render-workload-env.sh, smoke-test.sh
+  apps/                   services promoted by CI pipelines (v1.1.0)
+    orders-api/sandbox/dev   namespace orders-api-dev: app base at a tag + pipeline-managed image digest
+    orders-api/prod          namespace orders-api-prod (promoted after an approval)
+scripts/                  bootstrap-argocd.sh, render-workload-env.sh, onboard-app.sh, smoke-test.sh
 tests/                    validate_repo.py (cross-layer checks) + unit tests
 docs/                     architecture, ADRs, runbook, cost, interview breakdown
 ```
@@ -97,6 +101,28 @@ The full walkthrough, with what to expect at each step and how to fix common pro
 4. Kyverno re-checks the Deployment at admission. A rolling update with `maxUnavailable: 0` and a PDB keeps the app serving.
 5. If someone changes the cluster by hand, Argo CD's self-heal puts Git's version back.
 
+## Delivering an app with CI
+
+[orders-api](https://github.com/Urchman104u/orders-api) is delivered onto this platform by the shared
+[Azure Pipelines templates](https://github.com/Urchman104u/azure-pipelines-templates):
+
+```text
+push to dev ──► build + test (inside docker build) ──► Trivy gate ──► push to ACR ──► [sign]
+            ──► write ConfigMap orders-api-config (namespace orders-api-dev)
+            ──► commit the image DIGEST to gitops/apps/orders-api/sandbox/dev/deployment.yaml  [skip ci]
+            ──► Argo CD (ApplicationSet apps-sandbox) syncs ──► pipeline waits for that digest + rollout
+push to main ─► same, into gitops/apps/orders-api/prod after an approval on the Azure DevOps environment
+```
+
+- **Separation of duties.** The pipeline never runs `kubectl apply`. It can push images, write one ConfigMap and
+  read rollout status in its own namespaces (`delivery_pipelines` in Terraform). Everything else comes from Git.
+- **Two owners, one folder.** The app repo owns the manifests' shape (`deploy/base`, pulled at a release tag); this
+  repo owns the namespace, hostname and the promoted digest.
+- **Onboarding is a reviewed PR.** A new namespace must be added to the `apps` AppProject; the validator fails CI
+  if a folder targets a namespace the project does not allow, or holds an image line the pipeline cannot rewrite.
+
+Steps: [docs/RUNBOOK.md](docs/RUNBOOK.md#onboard-a-ci-delivered-app). Why: [ADR 0008](docs/adr/0008-ci-promoted-apps-in-the-platform-repo.md).
+
 ## Design decisions
 
 Each decision is written up as an Architecture Decision Record in [docs/adr](docs/adr):
@@ -110,6 +136,7 @@ Each decision is written up as an Architecture Decision Record in [docs/adr](doc
 | [0005](docs/adr/0005-entra-only-access-and-public-api-allowlist.md) | Entra-only cluster access and a public API locked to authorized IPs |
 | [0006](docs/adr/0006-kyverno-cel-policies.md) | Kyverno CEL policies in Deny mode, platform namespaces excluded |
 | [0007](docs/adr/0007-lab-cost-trade-offs.md) | Lab cost trade-offs and what production changes |
+| [0008](docs/adr/0008-ci-promoted-apps-in-the-platform-repo.md) | CI-promoted apps live in this repo, with least-privilege pipeline identities |
 
 ## Cost
 
@@ -120,10 +147,10 @@ That is under US$1 for a four-hour session if you destroy afterwards. See [docs/
 
 | Layer | Tool | Runs |
 |---|---|---|
-| Terraform | `terraform fmt`, `validate`, `test` (10 runs, mocked providers) | CI, `make test` |
+| Terraform | `terraform fmt`, `validate`, `test` (14 runs, mocked providers) | CI, `make test` |
 | Terraform | TFLint (azurerm ruleset), Checkov | CI |
 | Manifests | yamllint, `kubectl kustomize`, kubeconform (Kubernetes + CRD schemas) | CI, `make kustomize` |
-| Cross-layer | `tests/validate_repo.py` + 30 unit tests | CI, pre-commit |
+| Cross-layer | `tests/validate_repo.py` + 38 unit tests | CI, pre-commit |
 | Scripts | ShellCheck | CI, pre-commit |
 | Live cluster | `scripts/smoke-test.sh` | after bootstrap |
 
@@ -138,7 +165,8 @@ That is under US$1 for a four-hour session if you destroy afterwards. See [docs/
 ## Related projects
 
 - [azure-pipelines-templates](https://github.com/Urchman104u/azure-pipelines-templates): the CI/CD side. It builds, scans,
-  signs and promotes images by digest into a GitOps repository like this one.
+  signs and promotes images by digest into this repository's `gitops/apps`.
+- [orders-api](https://github.com/Urchman104u/orders-api): the service delivered end to end onto this platform.
 - [azure-private-windows-vm-iac](https://github.com/Urchman104u/azure-private-windows-vm-iac): Terraform + Ansible for a private Windows VM.
 
 ## License

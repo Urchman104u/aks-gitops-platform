@@ -15,6 +15,10 @@ schema. This script checks how the pieces fit together:
     "restricted" basics - so a bad manifest fails in the PR, not at sync.
   * Gateway API: every HTTPRoute attaches to a real Gateway listener whose
     hostname and namespace selector accept it.
+  * CI-delivered apps (gitops/apps): each environment folder maps to the
+    namespace its ApplicationSet will use, pulls the app's base at a release
+    tag, and has an image line the delivery pipeline's Promote stage can
+    rewrite (<acr>.azurecr.io/<service>:tag or @sha256:digest).
   * Cross-layer: the Argo CD chart version matches the bootstrap script,
     scripts only read Terraform outputs that exist, and every Terraform
     workload identity has a matching ServiceAccount.
@@ -39,6 +43,8 @@ PLATFORM_NAMESPACES_EXCLUDED_FROM_POLICY = {
     "envoy-gateway-system", "gateway-system", "kyverno",
 }
 PINNED_VERSION = re.compile(r"^v?\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$")
+REMOTE_RESOURCE = re.compile(r"^(https://|http://|git@|ssh://|github\.com/)")
+PINNED_REMOTE_REF = re.compile(r"[?&]ref=v\d+\.\d+\.\d+(&|$)")
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
@@ -215,13 +221,33 @@ def check_applicationset(root: str, where: str, spec: dict, projects: dict[str, 
             )
             if not matches:
                 report.add(where, f"git generator path {pattern!r} matches no folder")
+            namespace_template = (template.get("spec", {}).get("destination") or {}).get("namespace", "")
             for match in matches:
-                segments = match.split("/")
-                # The template uses {{ index .path.segments 2 }} as the namespace.
-                namespace = segments[2] if len(segments) > 2 else ""
+                namespace = render_path_template(namespace_template, match)
+                if namespace is None:
+                    report.add(where, f"cannot evaluate destination namespace {namespace_template!r}")
+                    break
                 if project and not project_allows_destination(project, namespace):
                     report.add(where, f"generated app for {match} targets namespace {namespace!r}, "
                                       "which the project does not allow")
+                expected = _kustomize_namespace(os.path.join(match, "kustomization.yaml"))
+                if expected and expected != namespace:
+                    report.add(where, f"generated app for {match} targets namespace {namespace!r}, "
+                                      f"but its kustomization sets {expected!r}")
+
+
+def render_path_template(template: str, path: str) -> str | None:
+    """Evaluates the git-directory generator expressions used in this repo."""
+    segments = path.split("/")
+
+    def segment(match: re.Match) -> str:
+        index = int(match.group(1))
+        return segments[index] if index < len(segments) else ""
+
+    out = re.sub(r"\{\{\s*index \.path\.segments (\d+)\s*\}\}", segment, template)
+    out = re.sub(r"\{\{\s*\.path\.basename\s*\}\}", segments[-1], out)
+    out = re.sub(r"\{\{\s*\.path\.path\s*\}\}", path, out)
+    return None if "{{" in out else out
 
 
 # ----------------------------------------------------------------- kustomize
@@ -234,6 +260,10 @@ def check_kustomize(root: str, report: Report) -> None:
             kust = yaml.load(handle, Loader=UniqueKeyLoader) or {}
         referenced = {"kustomization.yaml"}
         for entry in kust.get("resources", []):
+            if REMOTE_RESOURCE.match(entry):
+                if not PINNED_REMOTE_REF.search(entry):
+                    report.add(kdir, f"remote resource {entry} must pin a release tag (?ref=vX.Y.Z)")
+                continue
             target = os.path.normpath(os.path.join(base, entry))
             if os.path.isdir(target):
                 if not os.path.isfile(os.path.join(target, "kustomization.yaml")):
@@ -386,6 +416,79 @@ def check_workloads(docs: list[Doc], report: Report) -> None:
             report.add(ns.path, f"namespace {name} needs a default-deny NetworkPolicy (Ingress and Egress)")
 
 
+# ---------------------------------------------------------------------- apps
+def app_environments(root: str) -> list[tuple[str, str, str]]:
+    """(service, folder, expected namespace) for every gitops/apps environment."""
+    envs = []
+    apps_root = os.path.join(root, "gitops", "apps")
+    if not os.path.isdir(apps_root):
+        return envs
+    for service in sorted(os.listdir(apps_root)):
+        service_dir = os.path.join(apps_root, service)
+        if not os.path.isdir(service_dir):
+            continue
+        for name in sorted(os.listdir(service_dir)):
+            if name == "prod":
+                envs.append((service, f"gitops/apps/{service}/prod", f"{service}-prod"))
+            elif name == "sandbox":
+                for branch in sorted(os.listdir(os.path.join(service_dir, "sandbox"))):
+                    envs.append((service, f"gitops/apps/{service}/sandbox/{branch}", f"{service}-{branch.lower()}"))
+            else:
+                report_dir = f"gitops/apps/{service}/{name}"
+                envs.append((service, report_dir, ""))
+    return envs
+
+
+def check_apps(root: str, report: Report) -> None:
+    for service, folder, namespace in app_environments(root):
+        if not namespace:
+            report.add(folder, "app folders hold only prod/ and sandbox/<branch>/ (the template's layout)")
+            continue
+        full = os.path.join(root, folder)
+        kust_path = os.path.join(full, "kustomization.yaml")
+        if not os.path.isfile(kust_path):
+            report.add(folder, "missing kustomization.yaml")
+            continue
+        with open(kust_path, encoding="utf-8") as handle:
+            kust = yaml.safe_load(handle) or {}
+        if kust.get("namespace") != namespace:
+            report.add(folder, f"kustomization namespace must be {namespace!r} (pipeline + ApplicationSet convention)")
+
+        remote = [r for r in kust.get("resources", []) if REMOTE_RESOURCE.match(r)]
+        if not remote:
+            report.add(folder, "should pull the app's base from its repo at a release tag")
+
+        patches = [p.get("path") for p in kust.get("patches", []) if isinstance(p, dict)]
+        if "deployment.yaml" not in patches:
+            report.add(folder, "deployment.yaml (the pipeline-managed image) must be listed under patches")
+
+        ns_docs = [d for d in _load_all(os.path.join(full, "namespace.yaml")) if d.get("kind") == "Namespace"]
+        if not ns_docs or (ns_docs[0].get("metadata") or {}).get("name") != namespace:
+            report.add(folder, f"namespace.yaml must define Namespace {namespace!r}")
+        else:
+            labels = (ns_docs[0].get("metadata") or {}).get("labels") or {}
+            if labels.get("pod-security.kubernetes.io/enforce") != "restricted":
+                report.add(folder, f"namespace {namespace} must enforce Pod Security 'restricted'")
+
+        image_line = re.compile(
+            rf"^[a-z0-9]{{5,50}}\.azurecr\.io/{re.escape(service)}(:[A-Za-z0-9_.-]+|@sha256:[a-f0-9]{{64}})$")
+        deployments = [d for d in _load_all(os.path.join(full, "deployment.yaml")) if d.get("kind") == "Deployment"]
+        containers = (((deployments[0].get("spec") or {}).get("template") or {}).get("spec") or {}).get(
+            "containers", []) if deployments else []
+        if not containers or containers[0].get("name") != service:
+            report.add(folder, f"deployment.yaml must patch container {service!r} first (the rollout check reads containers[0])")
+        elif not image_line.match(str(containers[0].get("image", ""))):
+            report.add(folder, f"image {containers[0].get('image')!r} cannot be promoted: expected "
+                               f"<acr>.azurecr.io/{service}:<tag> or @sha256:<digest>")
+
+
+def _load_all(path: str) -> list[dict]:
+    if not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8") as handle:
+        return [d for d in yaml.safe_load_all(handle) if isinstance(d, dict)]
+
+
 # ----------------------------------------------------------------- gateway api
 def listener_accepts_host(listener_host: str | None, route_host: str) -> bool:
     if not listener_host:
@@ -495,6 +598,7 @@ def validate(root: str) -> list[str]:
     check_argocd(root, [d for d in docs if d.path.startswith("gitops/")], report)
     check_kustomize(root, report)
     check_workloads(docs, report)
+    check_apps(root, report)
     check_gateway_routes(docs, report)
     check_cross_layer(root, docs, report)
     return report.problems

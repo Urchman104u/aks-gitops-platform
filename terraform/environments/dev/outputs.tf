@@ -33,6 +33,16 @@ output "acr_login_server" {
   value       = azurerm_container_registry.this.login_server
 }
 
+output "acr_name" {
+  description = "Registry name, as the delivery pipeline's containerRegistry parameter expects it."
+  value       = azurerm_container_registry.this.name
+}
+
+output "delivery_namespace_grants" {
+  description = "Namespaces each delivery pipeline may write to, as app/namespace keys."
+  value       = sort(keys(local.delivery_namespace_grants))
+}
+
 output "workload_identity_client_ids" {
   description = "Client ID per workload, for the azure.workload.identity/client-id service account annotation."
   value       = { for name, identity in module.workload_identity : name => identity.client_id }

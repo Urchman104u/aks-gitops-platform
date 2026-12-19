@@ -121,13 +121,48 @@ Change `targetRevision` in `gitops/root/argocd.yaml` **and** `ARGOCD_CHART_VERSI
 Change `newTag` (or use a digest) in `gitops/workloads/podinfo/overlays/dev/kustomization.yaml`. The rolling update
 uses `maxUnavailable: 0`, and the PDB keeps one replica serving during node drains.
 
-### Add a new application
+### Add a new sample workload (hand-edited)
 
 1. Copy `gitops/workloads/podinfo` to `gitops/workloads/<app>` and adjust it.
 2. Add the namespace to the `workloads` AppProject destinations in `gitops/root/projects.yaml`.
 3. If it needs Azure access, add it to `var.workloads` in Terraform and apply, then run
    `./scripts/render-workload-env.sh <app>`.
 4. Open a PR. The ApplicationSet creates `<app>-dev` automatically, and CI fails if step 2 or 3 is missing.
+
+### Onboard a CI-delivered app
+
+This is how [orders-api](https://github.com/Urchman104u/orders-api) was added. Its environment folders already
+exist in `gitops/apps/orders-api`; for a new service, copy them and rename.
+
+1. **Registry.** Point the environments at this platform's ACR and get the values for the next steps:
+   ```bash
+   ./scripts/onboard-app.sh orders-api
+   git add gitops/apps/orders-api && git commit -m "chore(orders-api): use registry <acr>" && git push
+   ```
+2. **Pipeline identity.** In Azure DevOps, create an Azure Resource Manager service connection with **workload
+   identity federation** (no secret). Find its service principal's **object ID** (Entra ID > Enterprise
+   applications), then add to `terraform.tfvars` and apply:
+   ```hcl
+   delivery_pipelines = {
+     orders-api = {
+       principal_id = "<object id>"
+       namespaces   = ["orders-api-dev", "orders-api-prod"]
+     }
+   }
+   ```
+   That grants AcrPush, Cluster User and AKS RBAC Writer on those two namespaces, nothing else.
+3. **Approval.** The namespaces must be listed under the `apps` AppProject in `gitops/root/projects.yaml`
+   (already true for orders-api). CI rejects a folder whose namespace the project does not allow.
+4. **First sync.** Argo CD creates `orders-api-dev` and `orders-api-prod`. The pods show `ImagePullBackOff`
+   until the pipeline's first run: the manifest still holds the `:bootstrap` placeholder tag. That is expected.
+5. **Agent.** The API server only accepts the authorized IP ranges, so register a self-hosted Azure Pipelines
+   agent on a machine inside them (your WSL works), in a pool named `lab-agents`, with `az`, `kubectl`,
+   `kubelogin`, `docker` and `git` installed.
+6. **Run.** Push to the app's `dev` branch. Watch Promote commit to `gitops/apps/orders-api/sandbox/dev` and
+   VerifyRollout wait for Argo CD. Then `curl -k --resolve orders-api-dev.lab.internal:443:<gateway-ip> https://orders-api-dev.lab.internal/api/orders`.
+
+**Roll back** a CI-delivered app by reverting the Promote commit in this repo. Argo CD deploys the previous
+digest; no pipeline run or image rebuild is needed.
 
 ### Rotate the app secret
 

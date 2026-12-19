@@ -4,7 +4,7 @@ ENV ?= dev
 TF_DIR := terraform/environments/$(ENV)
 
 .DEFAULT_GOAL := help
-.PHONY: help fmt lint test validate kustomize plan apply bootstrap env smoke destroy
+.PHONY: help fmt lint test validate kustomize plan apply bootstrap env onboard smoke destroy
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -47,6 +47,9 @@ env: ## Write the workload overlay env file from Terraform outputs
 
 bootstrap: ## Install Argo CD and hand over to GitOps
 	ENVIRONMENT=$(ENV) ./scripts/bootstrap-argocd.sh
+
+onboard: ## Point a CI-delivered app at this registry (APP=orders-api)
+	./scripts/onboard-app.sh $(or $(APP),orders-api)
 
 smoke: ## End-to-end checks against the running cluster
 	ENVIRONMENT=$(ENV) ./scripts/smoke-test.sh

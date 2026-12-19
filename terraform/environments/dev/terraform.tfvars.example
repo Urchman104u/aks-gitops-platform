@@ -10,6 +10,15 @@ api_server_authorized_ip_ranges = ["203.0.113.10/32"]
 # zones    = ["1", "2", "3"]
 # sku_tier = "Standard"
 
+# CI/CD identities that deliver apps (see docs/RUNBOOK.md, "Onboard an app").
+# principal_id: object ID of the Azure DevOps service connection's service principal.
+# delivery_pipelines = {
+#   orders-api = {
+#     principal_id = "00000000-0000-0000-0000-000000000000"
+#     namespaces   = ["orders-api-dev", "orders-api-prod"]
+#   }
+# }
+
 tags = {
   Owner = "your-name"
 }

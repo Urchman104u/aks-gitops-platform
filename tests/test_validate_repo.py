@@ -171,6 +171,50 @@ class TestGatewayApi(RepoCase):
         self.assertProblem(r"only accepts routes from its own namespace")
 
 
+class TestApps(RepoCase):
+    DEV = "gitops/apps/orders-api/sandbox/dev"
+
+    def test_namespace_must_follow_the_convention(self):
+        self.edit(f"{self.DEV}/kustomization.yaml", "namespace: orders-api-dev", "namespace: orders-dev")
+        self.assertProblem(r"kustomization namespace must be 'orders-api-dev'")
+        self.assertProblem(r"targets namespace 'orders-api-dev', but its kustomization sets 'orders-dev'")
+
+    def test_image_must_be_promotable_by_the_pipeline(self):
+        self.edit(f"{self.DEV}/deployment.yaml", "acrplaceholder.azurecr.io/orders-api:bootstrap",
+                  "ghcr.io/someone/orders-api:1.0.0")
+        self.assertProblem(r"cannot be promoted")
+
+    def test_digest_image_is_accepted(self):
+        self.edit(f"{self.DEV}/deployment.yaml", "acrplaceholder.azurecr.io/orders-api:bootstrap",
+                  "acraksplatdevab12c.azurecr.io/orders-api@sha256:" + "a" * 64)
+        self.assertEqual(self.problems(), [])
+
+    def test_remote_base_must_be_pinned_to_a_tag(self):
+        self.edit(f"{self.DEV}/kustomization.yaml", "?ref=v1.0.0", "?ref=main")
+        self.assertProblem(r"must pin a release tag")
+
+    def test_new_namespace_needs_project_approval(self):
+        self.edit("gitops/root/projects.yaml", "      namespace: orders-api-prod\n", "")
+        self.assertProblem(r"generated app for gitops/apps/orders-api/prod targets namespace 'orders-api-prod', "
+                           r"which the project does not allow")
+
+    def test_new_sandbox_branch_folder_is_checked(self):
+        self.write("gitops/apps/orders-api/sandbox/uat/kustomization.yaml",
+                   "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\nnamespace: orders-api-uat\n"
+                   "resources:\n  - namespace.yaml\n")
+        self.assertProblem(r"orders-api/sandbox/uat: should pull the app's base")
+        self.assertProblem(r"namespace.yaml must define Namespace 'orders-api-uat'")
+        self.assertProblem(r"targets namespace 'orders-api-uat', which the project does not allow")
+
+    def test_unexpected_folder_shape(self):
+        self.write("gitops/apps/orders-api/staging/kustomization.yaml", "namespace: x\n")
+        self.assertProblem(r"app folders hold only prod/ and sandbox/<branch>/")
+
+    def test_pod_security_on_app_namespace(self):
+        self.edit("gitops/apps/orders-api/prod/namespace.yaml", "enforce: restricted", "enforce: baseline")
+        self.assertProblem(r"namespace orders-api-prod must enforce Pod Security 'restricted'")
+
+
 class TestCrossLayer(RepoCase):
     def test_argocd_version_drift(self):
         self.edit("scripts/bootstrap-argocd.sh", 'ARGOCD_CHART_VERSION="10.20.9"', 'ARGOCD_CHART_VERSION="10.19.0"')

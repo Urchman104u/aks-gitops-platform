@@ -1,0 +1,14 @@
+# Written by the delivery pipeline. Its Promote stage replaces the image with
+# <acr>.azurecr.io/orders-api@sha256:<digest> and commits "[skip ci]".
+# Only scripts/onboard-app.sh (which sets your registry name) or a rollback
+# commit should change this file by hand.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+spec:
+  template:
+    spec:
+      containers:
+        - name: orders-api
+          image: acrplaceholder.azurecr.io/orders-api:bootstrap

@@ -125,6 +125,51 @@ run "only_node_subnets_open_web_ports" {
   }
 }
 
+run "delivery_pipelines_get_least_privilege" {
+  command = plan
+
+  variables {
+    delivery_pipelines = {
+      orders-api = {
+        principal_id = "11111111-2222-3333-4444-555555555555"
+        namespaces   = ["orders-api-dev", "orders-api-prod"]
+      }
+    }
+  }
+
+  assert {
+    condition     = join(",", output.delivery_namespace_grants) == "orders-api/orders-api-dev,orders-api/orders-api-prod"
+    error_message = "Each pipeline must be granted exactly its own namespaces."
+  }
+
+  assert {
+    condition = alltrue([
+      for grant in azurerm_role_assignment.delivery_namespace_writer :
+      grant.role_definition_name == "Azure Kubernetes Service RBAC Writer"
+    ])
+    error_message = "Namespace grants must use AKS RBAC Writer, never Admin or Cluster Admin."
+  }
+
+  assert {
+    condition     = azurerm_role_assignment.delivery_acr_push["orders-api"].role_definition_name == "AcrPush"
+    error_message = "The pipeline needs AcrPush (push and read digests), nothing broader."
+  }
+
+  assert {
+    condition     = azurerm_role_assignment.delivery_cluster_user["orders-api"].role_definition_name == "Azure Kubernetes Service Cluster User Role"
+    error_message = "Cluster User only lets the pipeline fetch a kubeconfig; rights come from the namespace grants."
+  }
+}
+
+run "no_delivery_pipelines_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(output.delivery_namespace_grants) == 0 && length(azurerm_role_assignment.delivery_acr_push) == 0
+    error_message = "No pipeline should get access unless one is configured."
+  }
+}
+
 # -----------------------------------------------------------------------------
 # Lab layout
 # -----------------------------------------------------------------------------
@@ -187,4 +232,34 @@ run "rejects_full_kubernetes_patch_version" {
   }
 
   expect_failures = [var.kubernetes_version]
+}
+
+run "rejects_pipeline_in_platform_namespace" {
+  command = plan
+
+  variables {
+    delivery_pipelines = {
+      sneaky = {
+        principal_id = "11111111-2222-3333-4444-555555555555"
+        namespaces   = ["argocd"]
+      }
+    }
+  }
+
+  expect_failures = [var.delivery_pipelines]
+}
+
+run "rejects_pipeline_with_bad_principal_id" {
+  command = plan
+
+  variables {
+    delivery_pipelines = {
+      orders-api = {
+        principal_id = "my-service-connection"
+        namespaces   = ["orders-api-dev"]
+      }
+    }
+  }
+
+  expect_failures = [var.delivery_pipelines]
 }

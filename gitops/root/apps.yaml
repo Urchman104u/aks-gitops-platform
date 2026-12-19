@@ -1,0 +1,93 @@
+# Services delivered by CI (gitops/apps). Two ApplicationSets because the two
+# folder shapes map to namespaces differently:
+#   gitops/apps/<svc>/sandbox/<branch>  ->  <svc>-<branch>
+#   gitops/apps/<svc>/prod              ->  <svc>-prod
+# Adding a service or a sandbox branch = adding a folder (plus a destination
+# in the "apps" AppProject, which is the platform team's approval).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: apps-sandbox
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - git:
+        repoURL: https://github.com/Urchman104u/aks-gitops-platform.git
+        revision: main
+        directories:
+          - path: gitops/apps/*/sandbox/*
+  template:
+    metadata:
+      name: "{{ index .path.segments 2 }}-{{ .path.basename }}"
+      labels:
+        platform.io/tier: app
+        platform.io/stage: sandbox
+    spec:
+      project: apps
+      source:
+        repoURL: https://github.com/Urchman104u/aks-gitops-platform.git
+        targetRevision: main
+        path: "{{ .path.path }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ index .path.segments 2 }}-{{ .path.basename }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: apps-prod
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - git:
+        repoURL: https://github.com/Urchman104u/aks-gitops-platform.git
+        revision: main
+        directories:
+          - path: gitops/apps/*/prod
+  template:
+    metadata:
+      name: "{{ index .path.segments 2 }}-prod"
+      labels:
+        platform.io/tier: app
+        platform.io/stage: prod
+    spec:
+      project: apps
+      source:
+        repoURL: https://github.com/Urchman104u/aks-gitops-platform.git
+        targetRevision: main
+        path: "{{ .path.path }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ index .path.segments 2 }}-prod"
+      syncPolicy:
+        # Prod self-heals drift, but never prunes automatically: a deleted
+        # file should not silently delete a production resource.
+        automated:
+          prune: false
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

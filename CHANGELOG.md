@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-19
+
+### Added
+- `gitops/apps/`: environments for services promoted by CI, starting with
+  [orders-api](https://github.com/Urchman104u/orders-api) (`sandbox/dev` and `prod`). Each pulls the app's
+  `deploy/base` at a release tag; the delivery pipeline maintains only the image digest.
+- `apps` AppProject and the `apps-sandbox` / `apps-prod` ApplicationSets (prod without automatic pruning).
+- Terraform `delivery_pipelines`: AcrPush, Cluster User and namespace-scoped AKS RBAC Writer for each pipeline
+  identity; outputs `acr_name` and `delivery_namespace_grants`; 4 new `terraform test` runs (14 in total).
+- `scripts/onboard-app.sh`: sets the registry in an app's environments and prints the remaining steps.
+- Validator: app environment conventions, pinned remote kustomize bases, generic ApplicationSet namespace
+  evaluation; 8 new unit tests (38 in total).
+- ADR 0008, runbook section "Onboard a CI-delivered app", delivery path in the architecture doc.
+
+### Changed
+- The `workloads` AppProject is now described as platform-owned samples; CI-delivered services use `apps`.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

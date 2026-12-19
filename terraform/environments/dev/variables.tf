@@ -196,6 +196,42 @@ variable "workloads" {
   }
 }
 
+variable "delivery_pipelines" {
+  description = <<-EOT
+    CI/CD identities that deliver apps to this cluster, keyed by app name. principal_id is the
+    object ID of the pipeline's identity (for example the service principal behind an Azure DevOps
+    workload identity federation service connection). Each pipeline gets AcrPush on the registry,
+    Cluster User (to fetch a kubeconfig) and AKS RBAC Writer scoped to its own namespaces only.
+  EOT
+
+  type = map(object({
+    principal_id = string
+    namespaces   = list(string)
+  }))
+  default = {}
+
+  validation {
+    condition = alltrue([
+      for pipeline in values(var.delivery_pipelines) :
+      can(regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", pipeline.principal_id))
+    ])
+    error_message = "principal_id must be an Entra object ID (a lowercase GUID)."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for pipeline in values(var.delivery_pipelines) : [
+        for namespace in pipeline.namespaces :
+        can(regex("^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$", namespace)) && !contains([
+          "default", "kube-system", "kube-public", "kube-node-lease", "argocd", "cert-manager",
+          "envoy-gateway-system", "gateway-system", "kyverno",
+        ], namespace)
+      ]
+    ])) && alltrue([for pipeline in values(var.delivery_pipelines) : length(pipeline.namespaces) > 0])
+    error_message = "Each pipeline needs at least one namespace; names must be DNS labels and never a platform namespace."
+  }
+}
+
 variable "tags" {
   description = "Extra tags merged into the default tags."
   type        = map(string)
